@@ -46,6 +46,26 @@
         </div>
       </div>
     </div>
+
+    <!-- Pronóstico de los próximos días a la vista -->
+    <div id="seccionPronostico" class="border rounded p-3 mt-3 d-none">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <strong class="small text-primary">Pronóstico por días de la semana</strong>
+        <span class="text-muted small" id="subtituloPronostico"></span>
+      </div>
+      <div id="listaPronostico" class="row g-2"></div>
+
+      <!-- Detalle cada 3 horas del día seleccionado -->
+      <div id="detalleHoras" class="border-top pt-3 mt-3 d-none">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <strong class="small text-primary" id="tituloDetalleHoras">Pronóstico cada 3 horas</strong>
+          <button type="button" id="btnCerrarHoras" class="btn btn-sm btn-outline-secondary py-0">
+            Ocultar
+          </button>
+        </div>
+        <div id="listaHoras" class="list-group list-group-flush"></div>
+      </div>
+    </div>
   </div>
 
   <!-- Modal con toda la información del clima -->

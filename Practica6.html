@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Práctica 6 - Buscador de Recetas de Bebidas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+</head>
+<body class="bg-black text-light">
+  <nav class="navbar bg-primary mb-4" data-bs-theme="dark">
+    <div class="container">
+      <a href="index.html" class="btn btn-sm btn-outline-light">← Regresar</a>
+      <span class="navbar-brand mb-0 fs-6">Práctica 6 · Recetas de Bebidas</span>
+    </div>
+  </nav>
+
+  <main class="container pb-4">
+    <div class="card bg-dark border-secondary mb-4">
+      <div class="card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-5">
+            <label for="nombre" class="form-label small text-secondary">Ingrediente (en inglés)</label>
+            <input
+              type="text"
+              id="nombre"
+              class="form-control form-control-sm bg-dark text-light border-secondary"
+              placeholder="Ej. Tequila, Vodka, Gin, Rum..."
+            />
+          </div>
+
+          <div class="col-md-4">
+            <label for="categoria" class="form-label small text-secondary">Categoría</label>
+            <select id="categoria" class="form-select form-select-sm bg-dark text-light border-secondary">
+              <option value="">Cargando categorías...</option>
+            </select>
+          </div>
+
+          <div class="col-md-3 d-flex gap-2">
+            <button type="button" id="btnBuscar" class="btn btn-sm btn-info fw-semibold flex-fill">
+              Buscar
+            </button>
+            <button type="button" id="btnLimpiar" class="btn btn-sm btn-outline-secondary">
+              Limpiar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="listado-recetas" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-3"></div>
+  </main>
+
+  <!-- Modal Detalle de Receta -->
+  <div class="modal fade" id="modal-receta" tabindex="-1" aria-labelledby="titulo-receta" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content bg-dark text-light border-info">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title text-info" id="titulo-receta">Receta</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-5 text-center">
+              <img id="imagen-receta" src="" alt="" class="img-fluid rounded border border-secondary" />
+            </div>
+            <div class="col-md-7">
+              <h6 class="text-info border-bottom border-secondary pb-1">Ingredientes y medidas</h6>
+              <ul id="ingredientes-receta" class="list-group list-group-flush small"></ul>
+            </div>
+          </div>
+
+          <h6 class="text-info border-bottom border-secondary pb-1">Instrucciones</h6>
+          <p id="instrucciones-receta" class="small text-light mb-0"></p>
+        </div>
+
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="./java/app6.js"></script>
+</body>
+</html>
