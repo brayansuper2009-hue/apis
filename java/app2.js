@@ -41,15 +41,6 @@ function weatherCodeToLabel(code) {
   return map[code] || "Condición variable";
 }
 
-function weatherCodeToEmoji(code) {
-  if (code === 0 || code === 1) return "☀️";
-  if (code === 2 || code === 3) return "⛅";
-  if (code === 45 || code === 48) return "🌫️";
-  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "🌧️";
-  if (code >= 95) return "⛈️";
-  return "🌤️";
-}
-
 function formatDayShort(isoDate) {
   const [y, m, d] = isoDate.split("-").map(Number);
   const date = new Date(y, m - 1, d);
@@ -77,7 +68,7 @@ function formatHourShort(isoDateTime) {
   return `${h12} ${suffix}`;
 }
 
-function renderSelectedDayHourly(hourly, daily) {
+function renderHourlyCards(hourly, daily) {
   const times = hourly?.time || [];
   const temps = hourly?.temperature_2m || [];
   const precip = hourly?.precipitation_probability || [];
@@ -93,11 +84,7 @@ function renderSelectedDayHourly(hourly, daily) {
   if (selectedDayIndex === 0) {
     const now = new Date();
     const upcoming = indices.filter((idx) => new Date(times[idx]) >= now);
-    if (upcoming.length >= 4) {
-      indices = upcoming.slice(0, 8);
-    } else {
-      indices = indices.slice(0, 8);
-    }
+    indices = upcoming.length >= 4 ? upcoming.slice(0, 8) : indices.slice(0, 8);
   } else {
     indices = indices.filter((_, i) => i % 3 === 0).slice(0, 8);
   }
@@ -119,11 +106,13 @@ function renderSelectedDayHourly(hourly, daily) {
 
           return `
             <div class="col">
-              <div class="p-2 rounded bg-black border border-secondary text-center h-100">
-                <div class="small text-secondary">${formatHourShort(times[idx])}</div>
-                <div class="fs-5 my-1">${weatherCodeToEmoji(codes[idx])}</div>
-                <div class="fw-bold text-info small">${mainValue}</div>
-                <div class="small text-secondary" style="font-size: 0.72rem;">${subValue}</div>
+              <div class="card bg-black border-secondary text-center h-100">
+                <div class="card-body p-2">
+                  <div class="small text-secondary">${formatHourShort(times[idx])}</div>
+                  <div class="fw-bold text-info my-1">${mainValue}</div>
+                  <div class="small text-light">${weatherCodeToLabel(codes[idx])}</div>
+                  <div class="small text-secondary">${subValue}</div>
+                </div>
               </div>
             </div>
           `;
@@ -133,7 +122,7 @@ function renderSelectedDayHourly(hourly, daily) {
   `;
 }
 
-function renderDailyForecast(daily) {
+function renderDailyCards(daily) {
   const days = daily?.time || [];
   const maxT = daily?.temperature_2m_max || [];
   const minT = daily?.temperature_2m_min || [];
@@ -150,12 +139,12 @@ function renderDailyForecast(daily) {
               <button
                 type="button"
                 data-day-index="${i}"
-                class="w-100 p-2 rounded text-center h-100 btn ${
-                  isSelected ? "btn-outline-info bg-black border-info" : "btn-outline-secondary bg-black"
+                class="btn w-100 h-100 p-2 text-center bg-black ${
+                  isSelected ? "border-info text-info" : "border-secondary text-light"
                 }"
               >
-                <div class="fw-semibold text-light text-capitalize small">${formatDayShort(day)}</div>
-                <div class="fs-4 my-1">${weatherCodeToEmoji(codes[i])}</div>
+                <div class="fw-semibold text-capitalize small">${formatDayShort(day)}</div>
+                <div class="small text-secondary my-1">${weatherCodeToLabel(codes[i])}</div>
                 <div class="small">
                   <strong class="text-light">${Math.round(maxT[i])}°</strong>
                   <span class="text-secondary"> / ${Math.round(minT[i])}°</span>
@@ -169,105 +158,111 @@ function renderDailyForecast(daily) {
   `;
 }
 
-function renderWeatherPanel() {
-  const panel = $("climaPanel");
-  if (!panel || !currentForecast) return;
+function renderWeather() {
+  const container = $("resultado");
+  if (!container || !currentForecast) return;
 
-  const cur = currentForecast.current || {};
+  const cur = currentForecast.current_weather || {};
   const hourly = currentForecast.hourly || {};
   const daily = currentForecast.daily || {};
 
+  const curTime = cur.time || "";
   const nowIdx = Math.max(
     0,
-    (hourly.time || []).findIndex((t) => t.startsWith((cur.time || "").slice(0, 13)))
+    (hourly.time || []).findIndex((t) => t.startsWith(curTime.slice(0, 13)))
   );
+
+  const tempNow = cur.temperature ?? hourly.temperature_2m?.[nowIdx] ?? 0;
+  const codeNow = cur.weathercode ?? hourly.weather_code?.[nowIdx] ?? 0;
+  const windNow = cur.windspeed ?? hourly.wind_speed_10m?.[nowIdx] ?? 0;
+  const humidityNow = hourly.relative_humidity_2m?.[nowIdx] ?? 0;
   const precipProb = hourly.precipitation_probability?.[nowIdx] ?? 0;
-  const conditionText = weatherCodeToLabel(cur.weather_code);
-  const dayTimeText = formatCurrentDayTime(cur.time);
+
+  const conditionText = weatherCodeToLabel(codeNow);
+  const dayTimeText = formatCurrentDayTime(curTime);
   const selectedDayLabel =
     selectedDayIndex === 0
       ? "Pronóstico por horas (hoy)"
-      : `Pronóstico del día (${formatDayShort(daily.time?.[selectedDayIndex] || "")})`;
+      : `Pronóstico por horas (${formatDayShort(daily.time?.[selectedDayIndex] || "")})`;
 
-  panel.innerHTML = `
-    <div class="card-body p-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
-        <div>
-          <span class="badge text-bg-info mb-1">Ubicación</span>
-          <h2 class="h5 text-light mb-0">${currentLocationName}</h2>
-        </div>
-        <div class="text-sm-end small">
-          <div class="fw-semibold text-light">Clima</div>
-          <div class="text-secondary text-capitalize">${dayTimeText}</div>
-          <div class="text-info">${conditionText}</div>
-        </div>
-      </div>
-
-      <div class="row g-3 align-items-center mb-4">
-        <div class="col-md-5 d-flex align-items-center gap-3">
-          <div class="fs-1">${weatherCodeToEmoji(cur.weather_code)}</div>
+  container.innerHTML = `
+    <div class="card bg-dark border-secondary">
+      <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
           <div>
-            <div class="display-5 fw-bold text-info lh-1">${Math.round(cur.temperature_2m)}°C</div>
-            <div class="small text-secondary mt-1">
-              <div>Prob. de precipitaciones: <strong class="text-light">${precipProb}%</strong></div>
-              <div>Humedad: <strong class="text-light">${cur.relative_humidity_2m}%</strong></div>
-              <div>Viento: <strong class="text-light">a ${Math.round(cur.wind_speed_10m)} km/h</strong></div>
-            </div>
+            <span class="badge text-bg-info mb-1">Ubicación</span>
+            <h2 class="h5 text-light mb-0">${currentLocationName}</h2>
+          </div>
+          <div class="text-sm-end small">
+            <div class="fw-semibold text-light">Clima</div>
+            <div class="text-secondary text-capitalize">${dayTimeText}</div>
+            <div class="text-info">${conditionText}</div>
           </div>
         </div>
 
-        <div class="col-md-7">
-          <ul class="nav nav-tabs border-secondary justify-content-md-end">
-            <li class="nav-item">
-              <button
-                type="button"
-                class="nav-link ${activeTab === "temp" ? "active text-info" : "text-secondary"}"
-                data-tab="temp"
-              >
-                Temperatura
-              </button>
-            </li>
-            <li class="nav-item">
-              <button
-                type="button"
-                class="nav-link ${activeTab === "precip" ? "active text-info" : "text-secondary"}"
-                data-tab="precip"
-              >
-                Precipitaciones
-              </button>
-            </li>
-            <li class="nav-item">
-              <button
-                type="button"
-                class="nav-link ${activeTab === "wind" ? "active text-info" : "text-secondary"}"
-                data-tab="wind"
-              >
-                Viento
-              </button>
-            </li>
-          </ul>
+        <div class="row g-3 align-items-center mb-4">
+          <div class="col-md-5 d-flex align-items-center gap-3">
+            <div class="display-5 fw-bold text-info mb-0">${Math.round(tempNow)}°C</div>
+            <div class="small text-secondary">
+              <div>Prob. de precipitaciones: <strong class="text-light">${precipProb}%</strong></div>
+              <div>Humedad: <strong class="text-light">${humidityNow}%</strong></div>
+              <div>Viento: <strong class="text-light">${Math.round(windNow)} km/h</strong></div>
+            </div>
+          </div>
+
+          <div class="col-md-7">
+            <ul class="nav nav-tabs border-secondary justify-content-md-end">
+              <li class="nav-item">
+                <button
+                  type="button"
+                  class="nav-link ${activeTab === "temp" ? "active text-info" : "text-secondary"}"
+                  data-tab="temp"
+                >
+                  Temperatura
+                </button>
+              </li>
+              <li class="nav-item">
+                <button
+                  type="button"
+                  class="nav-link ${activeTab === "precip" ? "active text-info" : "text-secondary"}"
+                  data-tab="precip"
+                >
+                  Precipitaciones
+                </button>
+              </li>
+              <li class="nav-item">
+                <button
+                  type="button"
+                  class="nav-link ${activeTab === "wind" ? "active text-info" : "text-secondary"}"
+                  data-tab="wind"
+                >
+                  Viento
+                </button>
+              </li>
+            </ul>
+          </div>
         </div>
+
+        <h3 class="h6 text-secondary mb-2">${selectedDayLabel}</h3>
+        ${renderHourlyCards(hourly, daily)}
+
+        <h3 class="h6 text-secondary mb-2">Pronóstico por días (selecciona un día)</h3>
+        ${renderDailyCards(daily)}
       </div>
-
-      <h3 class="h6 text-secondary text-uppercase mb-2">${selectedDayLabel}</h3>
-      ${renderSelectedDayHourly(hourly, daily)}
-
-      <h3 class="h6 text-secondary text-uppercase mb-2">Pronóstico por días (haz clic en un día)</h3>
-      ${renderDailyForecast(daily)}
     </div>
   `;
 
-  panel.querySelectorAll("[data-tab]").forEach((btn) => {
+  container.querySelectorAll("[data-tab]").forEach((btn) => {
     btn.addEventListener("click", () => {
       activeTab = btn.dataset.tab;
-      renderWeatherPanel();
+      renderWeather();
     });
   });
 
-  panel.querySelectorAll("[data-day-index]").forEach((btn) => {
+  container.querySelectorAll("[data-day-index]").forEach((btn) => {
     btn.addEventListener("click", () => {
       selectedDayIndex = Number(btn.dataset.dayIndex) || 0;
-      renderWeatherPanel();
+      renderWeather();
     });
   });
 }
@@ -279,10 +274,10 @@ async function consultarClima(queryText) {
     return;
   }
 
-  const panel = $("climaPanel");
-  if (panel) {
-    panel.innerHTML = `
-      <div class="card-body p-4 text-center text-info">
+  const container = $("resultado");
+  if (container) {
+    container.innerHTML = `
+      <div class="text-center py-4 text-info">
         <div class="spinner-border spinner-border-sm me-2" role="status"></div>
         Consultando clima para "${query}"...
       </div>
@@ -290,32 +285,48 @@ async function consultarClima(queryText) {
   }
 
   try {
-    const geoRes = await fetch(`${GEO_API}?name=${encodeURIComponent(query)}&count=1&language=es&format=json`);
-    if (!geoRes.ok) throw new Error(`Error de geocodificación (HTTP ${geoRes.status})`);
+    const geoParams = new URLSearchParams({
+      name: query,
+      count: "1",
+      language: "es",
+      format: "json"
+    });
+
+    const geoRes = await fetch(`${GEO_API}?${geoParams.toString()}`);
+    if (!geoRes.ok) {
+      throw new Error(`Error de geocodificación (HTTP ${geoRes.status})`);
+    }
+
     const geoData = await geoRes.json();
     const place = geoData?.results?.[0];
 
-    if (!place) {
+    if (!place || !Number.isFinite(Number(place.latitude)) || !Number.isFinite(Number(place.longitude))) {
       throw new Error(`No se encontró la ubicación "${query}".`);
     }
 
     currentLocationName = `${place.name}${place.admin1 ? `, ${place.admin1}` : ""}`;
     selectedDayIndex = 0;
 
-    const weatherUrl =
-      `${WEATHER_API}?latitude=${place.latitude}&longitude=${place.longitude}` +
-      `¤t=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m` +
-      `&hourly=temperature_2m,precipitation_probability,wind_speed_10m,weather_code` +
-      `&daily=weather_code,temperature_2m_max,temperature_2m_min` +
-      `&timezone=auto`;
+    const weatherParams = new URLSearchParams({
+      latitude: String(place.latitude),
+      longitude: String(place.longitude),
+      current_weather: "true",
+      hourly: "temperature_2m,relative_humidity_2m,precipitation_probability,wind_speed_10m,weather_code",
+      daily: "weather_code,temperature_2m_max,temperature_2m_min",
+      timezone: "auto"
+    });
 
-    const wRes = await fetch(weatherUrl);
-    if (!wRes.ok) throw new Error(`Error al obtener pronóstico (HTTP ${wRes.status})`);
+    const wRes = await fetch(`${WEATHER_API}?${weatherParams.toString()}`);
+    if (!wRes.ok) {
+      const errBody = await wRes.json().catch(() => ({}));
+      throw new Error(errBody.reason || `Error al obtener pronóstico (HTTP ${wRes.status})`);
+    }
 
     currentForecast = await wRes.json();
-    renderWeatherPanel();
+    renderWeather();
   } catch (err) {
     console.error(err);
+    if (container) container.innerHTML = "";
     notifyError("Error de clima", err.message);
   }
 }
@@ -328,4 +339,4 @@ $("ciudadInput")?.addEventListener("keydown", (e) => {
   }
 });
 
-window.addEventListener("DOMContentLoaded", () => consultarClima("Tecámac de Felipe Villanueva"));
+window.addEventListener("DOMContentLoaded", () => consultarClima("Tecámac"));

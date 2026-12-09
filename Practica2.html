@@ -17,18 +17,18 @@
   <main class="container pb-4">
     <div class="card bg-dark border-secondary mb-4">
       <div class="card-body">
-        <div class="row g-2 align-items-end">
-          <div class="col-sm-8 col-md-9">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-8">
             <label for="ciudadInput" class="form-label small text-secondary">Ciudad o municipio</label>
             <input
               type="text"
               id="ciudadInput"
               class="form-control form-control-sm bg-dark text-light border-secondary"
-              value="Tecámac de Felipe Villanueva"
-              placeholder="Ej. Tecámac de Felipe Villanueva, CDMX, Guadalajara..."
+              value="Tecámac"
+              placeholder="Ej. Tecámac, Ciudad de México, Guadalajara..."
             />
           </div>
-          <div class="col-sm-4 col-md-3 d-grid">
+          <div class="col-md-4 d-grid">
             <button type="button" id="btnBuscarClima" class="btn btn-sm btn-info fw-semibold">
               Consultar clima
             </button>
@@ -37,14 +37,7 @@
       </div>
     </div>
 
-    <div id="climaPanel" class="card bg-dark border-secondary">
-      <div class="card-body p-4">
-        <div class="text-center py-4 text-info">
-          <div class="spinner-border spinner-border-sm me-2" role="status"></div>
-          Cargando clima...
-        </div>
-      </div>
-    </div>
+    <div id="resultado"></div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
