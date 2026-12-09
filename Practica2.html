@@ -1,212 +1,54 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clima en Tiempo Real - OpenWeatherMap</title>
+  <title>Práctica 2 - Clima en Tiempo Real</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
 </head>
-<body class="bg-white text-dark">
+<body class="bg-black text-light">
   <nav class="navbar bg-primary mb-4" data-bs-theme="dark">
     <div class="container">
       <a href="index.html" class="btn btn-sm btn-outline-light">← Regresar</a>
-      <span class="navbar-brand mb-0 fs-6">Clima en Tiempo Real</span>
+      <span class="navbar-brand mb-0 fs-6">Práctica 2 · Clima en Tiempo Real</span>
     </div>
   </nav>
 
-  <div class="container pb-4" style="max-width: 720px;">
-    <!-- Buscador único para cualquier país, ciudad o municipio -->
-    <div class="mb-3">
-      <label for="inputBuscar" class="form-label fw-semibold">Buscar país, ciudad o municipio</label>
-      <div class="input-group">
-        <input
-          type="text"
-          id="inputBuscar"
-          class="form-control"
-          placeholder="Ej. Ecatepec, Toluca, Madrid, Tokyo, Buenos Aires..."
-        />
-        <button type="button" id="btnBuscar" class="btn btn-primary">Buscar</button>
-        <button type="button" id="btnUbicacion" class="btn btn-outline-secondary">Mi ubicación</button>
-      </div>
-      <div id="listaCoincidencias" class="list-group mt-2"></div>
-    </div>
-
-    <!-- Tarjeta resumen del lugar consultado -->
-    <div id="tarjetaResumen" class="border rounded p-3 d-none">
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-        <div>
-          <strong id="resumenNombre"></strong>
-          <span class="text-muted small d-block" id="resumenEstado"></span>
-        </div>
-        <div class="d-flex align-items-center gap-2">
-          <span class="fs-4 fw-bold text-primary" id="resumenTemp"></span>
-          <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#modalClima">
-            Ver toda la información
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Pronóstico de los próximos días a la vista -->
-    <div id="seccionPronostico" class="border rounded p-3 mt-3 d-none">
-      <div class="d-flex justify-content-between align-items-center mb-2">
-        <strong class="small text-primary">Pronóstico por días de la semana</strong>
-        <span class="text-muted small" id="subtituloPronostico"></span>
-      </div>
-      <div id="listaPronostico" class="row g-2"></div>
-
-      <!-- Detalle cada 3 horas del día seleccionado -->
-      <div id="detalleHoras" class="border-top pt-3 mt-3 d-none">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-          <strong class="small text-primary" id="tituloDetalleHoras">Pronóstico cada 3 horas</strong>
-          <button type="button" id="btnCerrarHoras" class="btn btn-sm btn-outline-secondary py-0">
-            Ocultar
-          </button>
-        </div>
-        <div id="listaHoras" class="list-group list-group-flush"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal con toda la información del clima -->
-  <div class="modal fade" id="modalClima" tabindex="-1" aria-labelledby="modalClimaLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-      <div class="modal-content bg-white text-dark">
-        <div class="modal-header">
-          <h5 class="modal-title" id="modalClimaLabel">Clima</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-
-        <div class="modal-body">
-          <div id="cargando" class="text-center py-4 d-none">
-            <div class="spinner-border text-primary" role="status"></div>
-            <p class="mt-2 mb-0">Consultando OpenWeatherMap en tiempo real...</p>
+  <main class="container pb-4">
+    <div class="card bg-dark border-secondary mb-4">
+      <div class="card-body">
+        <div class="row g-2 align-items-end">
+          <div class="col-sm-8 col-md-9">
+            <label for="ciudadInput" class="form-label small text-secondary">Ciudad o municipio</label>
+            <input
+              type="text"
+              id="ciudadInput"
+              class="form-control form-control-sm bg-dark text-light border-secondary"
+              value="Tecámac de Felipe Villanueva"
+              placeholder="Ej. Tecámac de Felipe Villanueva, CDMX, Guadalajara..."
+            />
           </div>
-
-          <div id="error" class="alert alert-danger d-none"></div>
-
-          <div id="contenido" class="d-none">
-            <div class="d-flex align-items-center justify-content-between border rounded p-3 mb-3 bg-light">
-              <div class="d-flex align-items-center gap-3">
-                <img id="icono" src="" alt="" width="72" height="72" class="d-none bg-secondary bg-opacity-25 rounded" />
-                <div>
-                  <div class="display-6 fw-bold mb-0" id="tempGrande">--°C</div>
-                  <div class="text-capitalize text-secondary" id="descripcionGrande">--</div>
-                </div>
-              </div>
-              <div class="text-end small text-muted">
-                <div>Actualizado: <strong id="horaLectura">--:--</strong></div>
-                <div>Zona horaria: <strong id="zonaHoraria">--</strong></div>
-              </div>
-            </div>
-
-            <h6 class="text-primary border-bottom pb-1">Ubicación y Coordenadas</h6>
-            <div class="row g-2 mb-3">
-              <div class="col-md-4">
-                <label class="form-label small mb-1">Lugar / Municipio</label>
-                <input type="text" id="ciudad" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-md-4">
-                <label class="form-label small mb-1">Estado / Región</label>
-                <input type="text" id="estado" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-md-4">
-                <label class="form-label small mb-1">País</label>
-                <input type="text" id="pais" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-md-4">
-                <label class="form-label small mb-1">Latitud</label>
-                <input type="text" id="lat" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-md-4">
-                <label class="form-label small mb-1">Longitud</label>
-                <input type="text" id="lng" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-md-4">
-                <label class="form-label small mb-1">ID Estación / Ciudad</label>
-                <input type="text" id="ciudadId" class="form-control form-control-sm" readonly />
-              </div>
-            </div>
-
-            <h6 class="text-primary border-bottom pb-1">Temperatura (°C)</h6>
-            <div class="row g-2 mb-3">
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Actual (°C)</label>
-                <input type="text" id="temp" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Sensación (°C)</label>
-                <input type="text" id="sensacion" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Mínima (°C)</label>
-                <input type="text" id="tempMin" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Máxima (°C)</label>
-                <input type="text" id="tempMax" class="form-control form-control-sm" readonly />
-              </div>
-            </div>
-
-            <h6 class="text-primary border-bottom pb-1">Atmósfera, Viento y Presión</h6>
-            <div class="row g-2 mb-3">
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Humedad (%)</label>
-                <input type="text" id="humedad" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Nubosidad (%)</label>
-                <input type="text" id="nubes" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Visibilidad (km)</label>
-                <input type="text" id="visibilidad" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Presión (hPa)</label>
-                <input type="text" id="presion" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Presión nivel mar</label>
-                <input type="text" id="nivelMar" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Presión nivel suelo</label>
-                <input type="text" id="nivelSuelo" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Viento (m/s)</label>
-                <input type="text" id="viento" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-6 col-md-3">
-                <label class="form-label small mb-1">Dirección / Ráfaga</label>
-                <input type="text" id="vientoExtra" class="form-control form-control-sm" readonly />
-              </div>
-            </div>
-
-            <h6 class="text-primary border-bottom pb-1">Ciclo Solar (Hora Local)</h6>
-            <div class="row g-2">
-              <div class="col-6">
-                <label class="form-label small mb-1">Amanecer</label>
-                <input type="text" id="amanecer" class="form-control form-control-sm" readonly />
-              </div>
-              <div class="col-6">
-                <label class="form-label small mb-1">Atardecer</label>
-                <input type="text" id="atardecer" class="form-control form-control-sm" readonly />
-              </div>
-            </div>
+          <div class="col-sm-4 col-md-3 d-grid">
+            <button type="button" id="btnBuscarClima" class="btn btn-sm btn-info fw-semibold">
+              Consultar clima
+            </button>
           </div>
         </div>
+      </div>
+    </div>
 
-        <div class="modal-footer">
-          <button type="button" id="btnActualizar" class="btn btn-sm btn-primary">Actualizar ahora</button>
-          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+    <div id="climaPanel" class="card bg-dark border-secondary">
+      <div class="card-body p-4">
+        <div class="text-center py-4 text-info">
+          <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+          Cargando clima...
         </div>
       </div>
     </div>
-  </div>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="./java/app2.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="./java/app2.js"></script>
 </body>
 </html>
